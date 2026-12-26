@@ -1,6 +1,7 @@
 import "server-only";
 import { logEvent, setAgent } from "./office";
 import { fail as failContent } from "./pipeline/content";
+import { failDeck } from "./pipeline/deck";
 import { hasWorker } from "./render";
 import { db, now } from "./store";
 import type { ContentStatus } from "./types";
@@ -76,6 +77,14 @@ export async function sweepStale(force = false) {
     const statuses = await db().list("agent_status", { eq: { state: "working" } });
     for (const a of statuses) {
       if (age(a.updated_at) > LIMITS.render) await setAgent(a.id, "idle");
+    }
+
+    for (const status of ["outlining", "writing"] as const) {
+      for (const d of await db().list("decks", { eq: { status } })) {
+        if (age(d.updated_at) > LIMITS.agentStep) {
+          await failDeck(d.id, status, "Proses berhenti tanpa kabar (kemungkinan timeout). Tekan Coba lagi untuk melanjutkan.");
+        }
+      }
     }
   } catch (err) {
     console.error("watchdog", err);

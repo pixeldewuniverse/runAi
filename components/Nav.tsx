@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Clapperboard, Lightbulb, Settings } from "lucide-react";
+import { Building2, Clapperboard, Lightbulb, Presentation, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/", label: "Kantor", icon: Building2 },
   { href: "/content", label: "Konten", icon: Clapperboard },
   { href: "/brainstorm", label: "Brainstorm", icon: Lightbulb },
+  { href: "/deck", label: "Deck", icon: Presentation },
   { href: "/settings", label: "Setelan", icon: Settings },
 ];
 
@@ -20,7 +21,7 @@ export function Nav() {
     <>
       {/* mobile: bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-4">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
           {ITEMS.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link

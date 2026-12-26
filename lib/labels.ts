@@ -1,4 +1,5 @@
-import type { BrainstormRow, ContentStatus } from "./types";
+import type { DeckLayout } from "./schemas";
+import type { BrainstormRow, ContentStatus, DeckStatus, EventRow } from "./types";
 
 export const CONTENT_STATUS: Record<ContentStatus, { label: string; tone: "work" | "you" | "done" | "bad" }> = {
   researching: { label: "Riset tren", tone: "work" },
@@ -20,6 +21,17 @@ export const BRAINSTORM_STATUS: Record<BrainstormRow["status"], { label: string;
   failed: { label: "Gagal", tone: "bad" },
 };
 
+export const DECK_STATUS: Record<DeckStatus, { label: string; tone: "work" | "you" | "done" | "bad" }> = {
+  outlining: { label: "Menyusun outline", tone: "work" },
+  awaiting_outline: { label: "Cek outline", tone: "you" },
+  writing: { label: "Menulis slide", tone: "work" },
+  ready: { label: "Siap", tone: "done" },
+  failed: { label: "Gagal", tone: "bad" },
+};
+
+/** Page an event or notification points to. */
+export const refHref = (type: EventRow["ref_type"], id: string) => `/${type ?? "content"}/${id}`;
+
 export const TONE_CLASS = {
   work: "bg-violet/12 text-violet",
   you: "bg-sun/30 text-ink",
@@ -34,3 +46,14 @@ export const STEPS: { key: string; label: string; statuses: ContentStatus[] }[] 
   { key: "video", label: "Video", statuses: ["rendering", "awaiting_final"] },
   { key: "posting", label: "Posting", statuses: ["ready", "published"] },
 ];
+
+export const DECK_LAYOUT_LABEL: Record<DeckLayout, string> = {
+  cover: "Cover",
+  kartu: "Kartu",
+  poin: "Poin",
+  lingkup: "Lingkup kerja",
+  karya: "Karya",
+  timeline: "Tahap kerja",
+  harga: "Harga",
+  penutup: "Penutup",
+};

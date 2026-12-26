@@ -1,5 +1,6 @@
 import "server-only";
 import { AGENT_MAP, AGENTS, getAgent, type AgentId } from "./agents";
+import { refHref } from "./labels";
 import { notify } from "./push";
 import { db, now, uid } from "./store";
 import type { AgentState, AgentStatusRow, EventRow } from "./types";
@@ -36,7 +37,7 @@ export async function logEvent(
     await notify({
       title: kind === "error" ? "⚠️ Ada yang gagal" : `${who} butuh keputusanmu`,
       body: message,
-      url: opts.ref_id ? `/${opts.ref_type === "brainstorm" ? "brainstorm" : "content"}/${opts.ref_id}` : "/",
+      url: opts.ref_id ? refHref(opts.ref_type ?? null, opts.ref_id) : "/",
       tag: opts.ref_id ?? undefined,
     });
   }

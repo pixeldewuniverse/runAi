@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Fonts read from disk by the PDF route.
+  outputFileTracingIncludes: { "/api/deck/**": ["./assets/fonts/**"] },
   partialPrefetching: true,
   turbopack: {
     rules: {

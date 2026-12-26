@@ -17,7 +17,7 @@ const LAYOUT: Record<RoomId, { x: number; y: number; w: number; h: number; tint:
 /** Slot position for the n-th agent inside a room (grid that fills left→right). */
 function slot(room: RoomId, i: number, count: number) {
   const r = LAYOUT[room];
-  const cols = Math.max(1, Math.min(count, room === "lounge" ? 6 : room === "studio" || room === "brainstorm" ? 4 : 2));
+  const cols = Math.max(1, Math.min(count, room === "lounge" ? 7 : room === "studio" || room === "brainstorm" ? 4 : 2));
   const rows = Math.ceil(count / cols);
   const col = i % cols;
   const row = Math.floor(i / cols);

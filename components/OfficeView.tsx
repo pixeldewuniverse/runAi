@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, Lightbulb, Sparkles } from "lucide-react";
+import { ArrowRight, Lightbulb, Presentation, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AGENT_MAP } from "@/lib/agents";
 import { api, timeAgo, usePoll } from "@/lib/client";
-import { CONTENT_STATUS } from "@/lib/labels";
+import { refHref } from "@/lib/labels";
 import type { ContentRow, OfficeData } from "@/lib/types";
 import { OfficeFloor } from "./OfficeFloor";
 import { Robot } from "./Robot";
@@ -63,11 +63,11 @@ export function OfficeView() {
           <ul className="space-y-2">
             {data.approvals.map((a) => (
               <li key={a.id}>
-                <Link href={`/content/${a.id}`} className="card flex items-center gap-3 px-4 py-3 hover:border-ink/30">
+                <Link href={a.href} className="card flex items-center gap-3 px-4 py-3 hover:border-ink/30">
                   <span className="ping size-2.5 shrink-0 rounded-full bg-sun" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{a.title ?? "Konten hari ini"}</span>
-                    <span className="text-xs text-mute">{CONTENT_STATUS[a.status].label}</span>
+                    <span className="text-xs text-mute">{a.label}</span>
                   </span>
                   <ArrowRight size={18} className="text-mute" />
                 </Link>
@@ -117,6 +117,17 @@ export function OfficeView() {
             <ArrowRight size={18} className="text-mute transition group-hover:translate-x-1" />
           </div>
         </Link>
+
+        <Link href="/deck" className="card group flex items-center gap-3 p-4 hover:border-ink/30 md:col-span-2">
+          <Robot color={AGENT_MAP.deckmaker.color} size={34} mood="idle" />
+          <div className="min-w-0 flex-1">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Presentation size={18} className="text-violet" /> Deck proposal
+            </h2>
+            <p className="mt-0.5 text-sm text-mute">Tulis brief klien, setujui outline dari Deka, unduh PDF.</p>
+          </div>
+          <ArrowRight size={18} className="text-mute transition group-hover:translate-x-1" />
+        </Link>
       </div>
 
       {data && (
@@ -139,7 +150,7 @@ export function OfficeView() {
           {data?.events.length ? (
             data.events.map((e) => {
               const agent = e.agent_id in AGENT_MAP ? AGENT_MAP[e.agent_id as keyof typeof AGENT_MAP] : null;
-              const href = e.ref_id ? `/${e.ref_type === "brainstorm" ? "brainstorm" : "content"}/${e.ref_id}` : null;
+              const href = e.ref_id ? refHref(e.ref_type, e.ref_id) : null;
               const row = (
                 <div className="flex items-start gap-3 px-4 py-2.5">
                   <span className="mt-0.5 w-5 shrink-0">
