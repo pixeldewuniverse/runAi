@@ -156,6 +156,7 @@ const slide = (layout: string, judul: string, rest: { sub?: string; items?: Retu
   judul,
   sub: "",
   items: [],
+  ilustrasi: ({ cover: "website", poin: "chat", lingkup: "dokumen", karya: "palet", timeline: "kalender", harga: "uang", penutup: "roket" } as Record<string, string>)[layout] ?? "kosong",
   karya: [],
   ...rest,
 });

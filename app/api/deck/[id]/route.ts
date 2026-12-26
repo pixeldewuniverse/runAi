@@ -2,7 +2,7 @@ import { after, connection } from "next/server";
 import { z } from "zod";
 import { body, fail, ok } from "@/lib/api";
 import { approveOutline, deckError, retryDeck, reviseDeck, runOutline, runSlides, saveDeck } from "@/lib/pipeline/deck";
-import { DeckOutlineSchema, DeckSchema } from "@/lib/schemas";
+import { DeckOutlineSchema, StoredDeckSchema } from "@/lib/schemas";
 import { db } from "@/lib/store";
 import type { DeckRow } from "@/lib/types";
 import { sweepStale } from "@/lib/watchdog";
@@ -24,7 +24,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/deck/[id]">) {
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), outline: DeckOutlineSchema }),
   z.object({ action: z.literal("revise"), note: z.string().trim().min(3, "Tulis apa yang perlu diubah") }),
-  z.object({ action: z.literal("save"), deck: DeckSchema }),
+  z.object({ action: z.literal("save"), deck: StoredDeckSchema }),
   z.object({ action: z.literal("retry") }),
 ]);
 

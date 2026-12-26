@@ -2,11 +2,13 @@
 
 import { Download, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { withArt } from "@/lib/deck/art";
 import { blockers, fillGap, findGaps, missingPrices, rupiah } from "@/lib/deck/gaps";
 import { PORTFOLIO } from "@/lib/deck/portfolio";
 import { DECK_LAYOUT_LABEL } from "@/lib/labels";
 import type { Deck, DeckLayout, DeckSlide } from "@/lib/schemas";
 import type { DeckRow } from "@/lib/types";
+import { ArtPicker } from "./ArtPicker";
 import { DeckPreview } from "./DeckPreview";
 import { IconButton, ReviseBox, type DeckAct } from "./DeckRoom";
 import { Button, ErrorNote, Section } from "./ui";
@@ -25,7 +27,8 @@ const FIELDS: Record<DeckLayout, { key: "judul" | "isi" | "durasi"; label: strin
   harga: [{ key: "judul", label: "Nama" }],
 };
 
-export function DeckEditor({ row, deck: saved, act, busy }: { row: DeckRow; deck: Deck; act: DeckAct; busy: string | null }) {
+export function DeckEditor({ row, deck: stored, act, busy }: { row: DeckRow; deck: Deck; act: DeckAct; busy: string | null }) {
+  const [saved] = useState(() => withArt(stored));
   const [deck, setDeck] = useState(saved);
   const [file, setFile] = useState<File | null>(null);
   const [making, setMaking] = useState(false);
@@ -85,7 +88,7 @@ export function DeckEditor({ row, deck: saved, act, busy }: { row: DeckRow; deck
   }
 
   return (
-    <fieldset disabled={busy !== null}>
+    <fieldset disabled={busy !== null} className="min-w-0">
       <Section title="Pratinjau">
         <DeckPreview id={row.id} version={row.updated_at} count={saved.slides.length} />
       </Section>
@@ -121,6 +124,9 @@ export function DeckEditor({ row, deck: saved, act, busy }: { row: DeckRow; deck
                   </summary>
                   <div className="space-y-3 border-t border-line p-4">
                     <Field label="Judul" value={s.judul} onChange={(judul) => editSlide(i, { judul })} />
+                    {s.layout !== "kartu" && (
+                      <ArtPicker value={s.ilustrasi ?? "kosong"} onChange={(ilustrasi) => editSlide(i, { ilustrasi })} />
+                    )}
                     {s.layout === "karya" && (
                       <div className="space-y-1">
                         {Object.entries(PORTFOLIO).map(([id, p]) => (
@@ -142,6 +148,9 @@ export function DeckEditor({ row, deck: saved, act, busy }: { row: DeckRow; deck
                           {FIELDS[s.layout].map((f) => (
                             <Field key={f.key} label={f.label} value={it[f.key]} onChange={(v) => editItem(i, n, { [f.key]: v })} />
                           ))}
+                          {s.layout === "kartu" && (
+                            <ArtPicker value={it.ilustrasi ?? "kosong"} onChange={(ilustrasi) => editItem(i, n, { ilustrasi })} />
+                          )}
                           {s.layout === "harga" && <PriceField value={it.harga} onChange={(harga) => editItem(i, n, { harga })} />}
                         </div>
                         {s.items.length > 1 && (

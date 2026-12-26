@@ -111,7 +111,7 @@ function OutlineEditor({ initial, act, busy }: { initial: DeckOutline; act: Deck
   }
 
   return (
-    <fieldset disabled={busy !== null}>
+    <fieldset disabled={busy !== null} className="min-w-0">
       <p className="mt-4 text-sm text-ink-2">Cek alur ceritanya dulu. Isi slide baru ditulis setelah kamu setuju.</p>
       {initial.pertanyaan.length > 0 && (
         <div className="mt-4 rounded-2xl bg-sun/20 px-4 py-3 text-sm">

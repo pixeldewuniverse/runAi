@@ -234,6 +234,7 @@ Aturan isi:
 - Jangan membuat testimoni, statistik, penghargaan, atau proyek di luar daftar karya.
 - Jangan menulis nama orang dari Pixeldew.
 - Teks polos tanpa markdown atau emoji.
+- "ilustrasi": pilih gambar yang mewakili isi slide, jangan ulangi gambar yang sama. Pakai "kosong" hanya kalau tidak ada yang cocok.
 ${HOUSE_RULES}`,
   },
 ];
