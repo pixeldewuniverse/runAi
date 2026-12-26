@@ -99,6 +99,7 @@ supabase/migrations  skema database
 
 - Data yang tidak ada di brief ditulis `[nama data]`. PDF final baru bisa diunduh setelah semuanya terisi.
 - Harga dari AI hanya dipakai kalau angkanya ada di brief, revisi, atau deck sebelumnya. Total dihitung aplikasi.
+- Ilustrasi pixel digambar oleh kode (`lib/deck/art.ts`), dipilih Deka dan bisa diganti per slide.
 - Karya hanya diambil dari `lib/deck/portfolio.ts`.
 - Teks slide yang kepenuhan dikecilkan otomatis. Kalau tetap tidak muat, aplikasi menyebut nomor slidenya.
 

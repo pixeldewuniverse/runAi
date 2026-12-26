@@ -1,4 +1,5 @@
 import "server-only";
+import { withArt } from "../deck/art";
 import { amountsIn, blockers } from "../deck/gaps";
 import { DECK_BRAND, PORTFOLIO } from "../deck/portfolio";
 import { runAgent } from "../llm";
@@ -122,19 +123,21 @@ ${row.deck && row.feedback ? `\nDECK SAAT INI:\n${JSON.stringify(row.deck)}\n\nR
     return { status: "ready", deck: clean, title: clean.judul || row.title };
   });
 
-/** Drop projects that don't exist and prices the owner never mentioned. */
+/** Add missing illustrations; drop projects that don't exist and prices the owner never mentioned. */
 function sanitize(deck: Deck, row: DeckRow): Deck {
   const known = amountsIn(`${row.brief}\n${row.feedback ?? ""}`);
   row.deck?.slides.forEach((s) => s.items.forEach((i) => i.harga !== null && known.add(i.harga)));
+  // The AI doesn't see card illustrations, so carry over the ones chosen earlier.
+  const cardArt = new Map(row.deck?.slides.flatMap((s) => (s.layout === "kartu" ? s.items.map((i) => [i.judul, i.ilustrasi] as const) : [])));
   const slides = deck.slides
     .map((s) => ({
       ...s,
       karya: [...new Set(s.karya)].filter((id) => id in PORTFOLIO),
-      items: s.items.map((i) => ({ ...i, harga: i.harga !== null && known.has(i.harga) ? i.harga : null })),
+      items: s.items.map((i) => ({ ...i, ilustrasi: cardArt.get(i.judul), harga: i.harga !== null && known.has(i.harga) ? i.harga : null })),
     }))
     .filter((s) => (s.layout === "karya" ? s.karya.length > 0 : s.layout === "cover" || s.items.length > 0));
   if (!slides.length) throw new Error("AI tidak menghasilkan slide. Coba lagi.");
-  return { ...deck, slides };
+  return withArt({ ...deck, slides });
 }
 
 export async function approveOutline(id: string, outline: DeckOutline) {

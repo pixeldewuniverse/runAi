@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ART_IDS } from "./deck/art";
 
 /* Output schemas for every agent. Kept free of min/max constraints so they
  * stay compatible with Claude structured outputs; counts are enforced in the
@@ -148,9 +149,9 @@ export const DeckSlideSchema = z.object({
       harga: z.number().nullable().describe("harga: rupiah dari brief, null kalau tidak disebut. Lainnya: null"),
     }),
   ),
+  ilustrasi: z.enum(ART_IDS).describe("Gambar yang paling cocok dengan pesan slide, berbeda di tiap slide. kartu: kosong"),
   karya: z.array(z.string()).describe("karya: 2-4 id dari daftar karya. Lainnya: kosong"),
 });
-export type DeckSlide = z.infer<typeof DeckSlideSchema>;
 
 export const DeckSchema = z.object({
   judul: z.string(),
@@ -158,4 +159,12 @@ export const DeckSchema = z.object({
   tanggal: z.string(),
   slides: z.array(DeckSlideSchema),
 });
-export type Deck = z.infer<typeof DeckSchema>;
+
+/** What gets stored: illustrations are optional (older decks) and cards can have their own. */
+const StoredSlideSchema = DeckSlideSchema.extend({
+  ilustrasi: z.enum(ART_IDS).optional(),
+  items: z.array(DeckSlideSchema.shape.items.element.extend({ ilustrasi: z.enum(ART_IDS).optional() })),
+});
+export const StoredDeckSchema = DeckSchema.extend({ slides: z.array(StoredSlideSchema) });
+export type DeckSlide = z.infer<typeof StoredSlideSchema>;
+export type Deck = z.infer<typeof StoredDeckSchema>;

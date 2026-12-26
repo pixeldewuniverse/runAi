@@ -4,6 +4,7 @@ import { Document, Font, Page, Rect, renderToBuffer, Svg, Text, View } from "@re
 import type { Style } from "@react-pdf/types";
 import type { ReactNode } from "react";
 import type { Deck, DeckSlide } from "../schemas";
+import { ART_GRID, artPixels, withArt, type ArtId } from "./art";
 import { GAP, rupiah } from "./gaps";
 import { DECK_BRAND as b, PORTFOLIO } from "./portfolio";
 
@@ -34,15 +35,15 @@ const ROWS = 17;
 const CELL = 24;
 
 /** Falling pixels: dense at the top, thinning out. Same seed = same picture. */
-function pixelCells(seed: number) {
+function pixelCells(seed: number, rows: number) {
   let s = seed;
   const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const cells: ReactNode[] = [];
-  for (let y = 0; y < ROWS; y++) {
+  for (let y = 0; y < rows; y++) {
     for (let x = 0; x < COLS; x++) {
       const on = next();
       const c = next();
-      if (on > Math.pow(1 - y / ROWS, 1.7) * (0.35 + (0.65 * x) / COLS)) continue;
+      if (on > Math.pow(1 - y / rows, 1.7) * (0.35 + (0.65 * x) / COLS)) continue;
       const fill = c < 0.62 ? b.line : c < 0.84 ? b.mint : c < 0.94 ? b.cyan : b.magenta;
       cells.push(<Rect key={`${x}-${y}`} x={x * CELL} y={y * CELL} width={CELL - 2} height={CELL - 2} fill={fill} />);
     }
@@ -50,10 +51,24 @@ function pixelCells(seed: number) {
   return cells;
 }
 
-function Pixels({ seed }: { seed: number }) {
+function Pixels({ seed, rows }: { seed: number; rows: number }) {
   return (
-    <Svg width={COLS * CELL} height={ROWS * CELL} style={{ position: "absolute", top: 0, right: 0 }}>
-      {pixelCells(seed)}
+    <Svg width={COLS * CELL} height={rows * CELL} style={{ position: "absolute", top: 0, right: 0 }}>
+      {pixelCells(seed, rows)}
+    </Svg>
+  );
+}
+
+function Art({ id, size, style }: { id: ArtId | undefined; size: number; style?: Style }) {
+  if (!id || id === "kosong") return null;
+  const cell = size / ART_GRID;
+  // Visible pixels at large sizes; solid shapes (slightly overlapping, so no seams) at small ones.
+  const dot = cell * (size >= 200 ? 0.92 : 1.04);
+  return (
+    <Svg width={size} height={size} style={style}>
+      {artPixels(id).map((p) => (
+        <Rect key={`${p.x}-${p.y}`} x={p.x * cell} y={p.y * cell} width={dot} height={dot} fill={p.fill} />
+      ))}
     </Svg>
   );
 }
@@ -64,6 +79,14 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
   const line = `1 solid ${b.line}`;
   const title = (width: number) => (
     <T style={{ fontSize: 38 * k, fontWeight: 600, lineHeight: 1.08, letterSpacing: -0.8, width }}>{s.judul}</T>
+  );
+
+  /** Title with the illustration at the top right; bigger when the slide has room for it. */
+  const header = (rows: number) => (
+    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+      {title(700)}
+      <Art id={s.ilustrasi} size={rows <= 3 ? 136 : rows === 4 ? 84 : 60} />
+    </View>
   );
 
   switch (s.layout) {
@@ -81,7 +104,8 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
           </View>
         </View>
       );
-    case "kartu":
+    case "kartu": {
+      const compact = s.items.length > 3;
       return (
         <>
           {title(800)}
@@ -92,24 +116,33 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
                 wrap={false}
                 style={{
                   width: s.items.length === 3 ? 272 : 416,
-                  minHeight: s.items.length > 3 ? 128 * k : 200 * k,
+                  minHeight: compact ? 128 * k : 200 * k,
                   padding: 24 * k,
                   backgroundColor: b.card,
                   border: line,
                   borderRadius: 24,
+                  flexDirection: compact ? "row" : "column",
+                  gap: compact ? 20 : 18 * k,
                 }}
               >
-                <T style={{ fontSize: 23 * k, fontWeight: 600, marginBottom: 8 }}>{it.judul}</T>
-                <T style={body}>{it.isi}</T>
+                <Art id={it.ilustrasi} size={(compact ? 48 : 64) * k} />
+                <View style={compact ? { flex: 1 } : {}}>
+                  <T style={{ fontSize: 23 * k, fontWeight: 600, marginBottom: 8 }}>{it.judul}</T>
+                  <T style={body}>{it.isi}</T>
+                </View>
               </View>
             ))}
           </View>
         </>
       );
+    }
     case "poin":
       return (
         <View style={{ flexDirection: "row", flex: 1, gap: 56 }}>
-          {title(340)}
+          <View style={{ width: 340, justifyContent: "space-between" }}>
+            {title(340)}
+            <Art id={s.ilustrasi} size={208} />
+          </View>
           <View style={{ flex: 1, gap: 30 * k, marginTop: 6 }}>
             {s.items.map((it, i) => (
               <View key={i} style={{ flexDirection: "row", gap: 18 }}>
@@ -123,7 +156,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
     case "lingkup":
       return (
         <>
-          {title(800)}
+          {header(s.items.length)}
           <View style={{ marginTop: "auto", paddingTop: 16 }}>
             {s.items.map((it, i) => (
               <View key={i} style={{ flexDirection: "row", paddingVertical: 14 * k, borderTop: line }}>
@@ -137,7 +170,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
     case "karya":
       return (
         <>
-          {title(800)}
+          {header(s.karya.length)}
           <View style={{ marginTop: "auto", borderTop: line }}>
             {s.karya
               .filter((id) => id in PORTFOLIO)
@@ -153,7 +186,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
     case "timeline":
       return (
         <>
-          {title(800)}
+          {header(2)}
           <View style={{ flexDirection: "row", marginTop: "auto", marginBottom: 70 * k, paddingTop: 16 }}>
             {s.items.map((it, i) => (
               <View key={i} style={{ flex: 1 }}>
@@ -162,7 +195,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
                   <View style={{ width: 14, height: 14, backgroundColor: b.mint }} />
                   <View style={{ flex: 1, height: 1, backgroundColor: i < s.items.length - 1 ? b.line : b.bg }} />
                 </View>
-                <T style={{ fontSize: 23 * k, fontWeight: 600, marginBottom: 8, paddingRight: 12 }}>{it.judul}</T>
+                <T style={{ fontSize: (s.items.length > 4 ? 19 : 23) * k, fontWeight: 600, marginBottom: 8, paddingRight: 12 }}>{it.judul}</T>
                 <T style={{ ...body, fontSize: 16 * k, paddingRight: 20 }}>{it.isi}</T>
               </View>
             ))}
@@ -174,7 +207,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
       const total = s.items.reduce((n, i) => n + (i.harga ?? 0), 0);
       return (
         <>
-          {title(800)}
+          {header(s.items.length + 1)}
           <View style={{ marginTop: "auto", paddingTop: 16 }}>
             {s.items.map((it, i) => (
               <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 13 * k, borderTop: line }}>
@@ -216,13 +249,15 @@ async function render(deck: Deck, slides: Numbered[], draft: boolean) {
     <Document title={deck.judul} author="Pixeldew" language="id">
       {slides.map(({ s, n, k }) => {
         const bookend = s.layout === "cover" || s.layout === "penutup";
+        const hasArt = s.ilustrasi && s.ilustrasi !== "kosong";
         return (
           <Page
             key={n}
             size={[W, H]}
             style={{ backgroundColor: b.bg, color: b.text, fontFamily: "Spartan", padding: M, paddingBottom: bookend ? M : 76 }}
           >
-            {bookend && <Pixels seed={s.layout === "cover" ? 20 : 77} />}
+            {bookend && <Pixels seed={s.layout === "cover" ? 20 : 77} rows={hasArt ? 6 : ROWS} />}
+            {bookend && <Art id={s.ilustrasi} size={272} style={{ position: "absolute", right: M, bottom: M }} />}
             <Body s={s} deck={deck} k={k} />
             {!bookend && (
               <View style={{ position: "absolute", left: M, right: M, bottom: 28, flexDirection: "row", justifyContent: "space-between" }}>
@@ -239,7 +274,8 @@ async function render(deck: Deck, slides: Numbered[], draft: boolean) {
 }
 
 /** One slide = one page. Slides that spill over get smaller text; if that isn't enough, say which one. */
-export async function renderDeck(deck: Deck, draft: boolean): Promise<Buffer> {
+export async function renderDeck(input: Deck, draft: boolean): Promise<Buffer> {
+  const deck = withArt(input);
   const slides: Numbered[] = deck.slides.map((s, i) => ({ s, n: i + 1, k: 1 }));
   const first = await render(deck, slides, draft);
   if (first.pages === slides.length) return first.pdf;
