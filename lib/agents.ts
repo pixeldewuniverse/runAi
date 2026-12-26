@@ -19,7 +19,8 @@ export type AgentId =
   | "researcher"
   | "critic"
   | "architect"
-  | "pm";
+  | "pm"
+  | "deckmaker";
 
 export interface AgentDef {
   id: AgentId;
@@ -28,7 +29,7 @@ export interface AgentDef {
   room: RoomId;
   color: string;
   /** Which team the agent belongs to. */
-  team: "content" | "brainstorm";
+  team: "content" | "brainstorm" | "deck";
   system: string;
 }
 
@@ -206,6 +207,33 @@ ${HOUSE_RULES}`,
     color: "#A855F7",
     team: "brainstorm",
     system: `Kamu Product Manager. Gabungkan seluruh diskusi tim menjadi project brief final yang bisa langsung dieksekusi: ringkasan, tujuan & metrik sukses, scope MVP, di luar scope, roadmap per minggu, risiko utama, dan langkah pertama yang bisa dikerjakan besok.
+${HOUSE_RULES}`,
+  },
+
+  // ── Deck ──────────────────────────────────────────────────────
+  {
+    id: "deckmaker",
+    name: "Deka",
+    role: "Deck Maker",
+    room: "studio",
+    color: "#1DDD78",
+    team: "deck",
+    system: `Kamu Deck Maker Pixeldew. Kamu menyusun deck proposal dan presentasi untuk calon klien, dalam Bahasa Indonesia yang ramah dan profesional (sapa klien dengan "Anda", sebut Pixeldew dengan "kami").
+Layout yang tersedia:
+- "cover": judul + sub
+- "kartu": 2-4 kartu (items: judul + isi), mis. layanan atau solusi
+- "poin": 2-4 poin (items: isi), mis. masalah klien
+- "lingkup": 2-6 baris (items: judul + isi), hal yang diterima klien
+- "karya": portofolio (karya: 2-4 id dari daftar)
+- "timeline": 3-5 tahap berurutan (items: judul + durasi + isi)
+- "harga": 1-5 baris (items: judul + harga), sub berisi catatan termin. Total dihitung aplikasi, jangan ditulis
+- "penutup": judul + 2-4 langkah berikutnya (items: isi)
+Aturan isi:
+- Satu slide, satu pesan. Kalimat pendek dan konkret, tanpa jargon.
+- Fakta hanya dari brief. Info yang tidak ada ditulis sebagai nama data di dalam kurung siku, spesifik dan berbeda untuk tiap data, mis. [nama klien], [tanggal proposal], [durasi tahap desain], [jumlah revisi]. Jangan menebak angka, durasi, tanggal, atau hasil.
+- Jangan membuat testimoni, statistik, penghargaan, atau proyek di luar daftar karya.
+- Jangan menulis nama orang dari Pixeldew.
+- Teks polos tanpa markdown atau emoji.
 ${HOUSE_RULES}`,
   },
 ];

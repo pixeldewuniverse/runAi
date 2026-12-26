@@ -11,6 +11,10 @@ Content Studio
 Ruang Brainstorm
   Ide mentahmu ─▶ Fasi (rumuskan masalah) ─▶ Reza (riset) ─▶ Kritik (risiko)
   ─▶ Arka (solusi teknis) ─▶ Pim (project brief) ─▶ [kamu balas] ─▶ putaran berikutnya
+
+Deck Maker
+  Brief klien ─▶ Deka (outline) ─▶ [kamu setujui] ─▶ Deka (isi slide)
+  ─▶ [kamu lengkapi data] ─▶ PDF 16:9
 ```
 
 ## Stack
@@ -37,7 +41,7 @@ Buka http://localhost:3000. Tanpa API key, agent memakai jawaban contoh supaya s
 
 ### 1. Supabase
 1. Buat project baru di supabase.com.
-2. Buka **SQL Editor**, jalankan berurutan `supabase/migrations/0001_init.sql` lalu `0002_reliability_push.sql`.
+2. Buka **SQL Editor**, jalankan berurutan `supabase/migrations/0001_init.sql`, `0002_reliability_push.sql`, lalu `0003_decks.sql`.
 3. Catat `Project URL` dan `service_role key` (Settings → API).
 
 ### 2. App di Vercel
@@ -67,12 +71,14 @@ Tes render lokal: `cd worker && npm install && npm run test:render` → `worker/
 app/                 halaman (Kantor, Konten, Brainstorm, Setelan, Login) + API routes
   api/content        mulai shift, pilih ide, revisi, approve, dll
   api/brainstorm     sesi brainstorm & balasan
+  api/deck           brief, outline, isi slide, dan PDF deck
   api/cron/daily     dipanggil Vercel Cron tiap pagi
   api/render/callback  laporan progres dari render worker
 components/          UI (OfficeFloor = denah kantor, Robot = maskot "Dewbot")
 lib/agents.ts        daftar agent, ruangan, dan system prompt masing-masing
 lib/schemas.ts       format JSON output tiap agent (zod)
 lib/pipeline/        alur konten & brainstorm
+lib/deck/            template PDF, portofolio, dan pengecekan data kosong
 lib/llm.ts           pemanggil Claude (+ mode demo)
 lib/store.ts         data layer Supabase / memori
 remotion/            template video Pixeldew (dipakai app & worker)
@@ -86,6 +92,15 @@ supabase/migrations  skema database
 - **Peran & instruksi agent**: `lib/agents.ts`.
 - **Format output**: `lib/schemas.ts`.
 - **Tampilan video**: `remotion/PixeldewVideo.tsx` (layout: hook, statement, list, code, stat, compare, cta). Hasilnya langsung terlihat di preview halaman konten.
+
+- **Tampilan deck**: `lib/deck/pdf.tsx`. **Portofolio & kontak di deck**: `lib/deck/portfolio.ts`.
+
+## Deck Maker
+
+- Data yang tidak ada di brief ditulis `[nama data]`. PDF final baru bisa diunduh setelah semuanya terisi.
+- Harga dari AI hanya dipakai kalau angkanya ada di brief, revisi, atau deck sebelumnya. Total dihitung aplikasi.
+- Karya hanya diambil dari `lib/deck/portfolio.ts`.
+- Teks slide yang kepenuhan dikecilkan otomatis. Kalau tetap tidak muat, aplikasi menyebut nomor slidenya.
 
 ## Penyedia AI
 

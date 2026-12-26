@@ -123,3 +123,39 @@ export const BriefSchema = z.object({
   first_step: z.string(),
 });
 export type Brief = z.infer<typeof BriefSchema>;
+
+/* ── Deck ───────────────────────────────────────────────────── */
+
+export const DECK_LAYOUTS = ["cover", "kartu", "poin", "lingkup", "karya", "timeline", "harga", "penutup"] as const;
+export type DeckLayout = (typeof DECK_LAYOUTS)[number];
+
+export const DeckOutlineSchema = z.object({
+  judul: z.string().describe("Nama deck untuk daftar file, mis. Proposal Website Kopi Senja"),
+  slides: z.array(z.object({ layout: z.enum(DECK_LAYOUTS), pesan: z.string().describe("Satu pesan utama slide, maks 20 kata") })),
+  pertanyaan: z.array(z.string()),
+});
+export type DeckOutline = z.infer<typeof DeckOutlineSchema>;
+
+export const DeckSlideSchema = z.object({
+  layout: z.enum(DECK_LAYOUTS),
+  judul: z.string().describe("Judul slide, maks 8 kata"),
+  sub: z.string().describe("cover: satu kalimat penjelas. harga: catatan termin. Lainnya: kosong"),
+  items: z.array(
+    z.object({
+      judul: z.string().describe("kartu/lingkup/timeline/harga: nama singkat, maks 4 kata. poin/penutup: kosong"),
+      isi: z.string().describe("Penjelasan maks 16 kata. harga: kosong"),
+      durasi: z.string().describe("timeline: lama tahap. Lainnya: kosong"),
+      harga: z.number().nullable().describe("harga: rupiah dari brief, null kalau tidak disebut. Lainnya: null"),
+    }),
+  ),
+  karya: z.array(z.string()).describe("karya: 2-4 id dari daftar karya. Lainnya: kosong"),
+});
+export type DeckSlide = z.infer<typeof DeckSlideSchema>;
+
+export const DeckSchema = z.object({
+  judul: z.string(),
+  klien: z.string(),
+  tanggal: z.string(),
+  slides: z.array(DeckSlideSchema),
+});
+export type Deck = z.infer<typeof DeckSchema>;

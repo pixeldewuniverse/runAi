@@ -121,6 +121,8 @@ export function mockOutput(agent: AgentId, prompt: string): unknown {
         top_risks: ["Konten generik", "Biaya API"],
         first_step: "Isi profil brand dan jalankan rantai konten pertama.",
       };
+    case "deckmaker":
+      return prompt.startsWith("TUGAS: OUTLINE") ? DEMO_OUTLINE : DEMO_DECK;
     default:
       return { ideas: [pick(IDEAS)] };
   }
@@ -148,4 +150,60 @@ export const DEMO_BOARD = [
   { ...E, layout: "code", theme: "light", headline: "Template prompt", code: "Stack: Next.js 16 + TS\nBatasan: tanpa library baru\nContoh: <tempel kode>\nTugas: buat Button", body: "Simpan dan pakai ulang", accent: "#FF7A45" },
   { ...E, layout: "cta", theme: "dark", headline: "Follow buat tips harian", accent: "#2BD9B4" },
 ];
+const item = (judul: string, isi: string, durasi = "") => ({ judul, isi, durasi, harga: null });
+const slide = (layout: string, judul: string, rest: { sub?: string; items?: ReturnType<typeof item>[]; karya?: string[] } = {}) => ({
+  layout,
+  judul,
+  sub: "",
+  items: [],
+  karya: [],
+  ...rest,
+});
+const DEMO_DECK = {
+  judul: "Proposal Website (contoh)",
+  klien: "[nama klien]",
+  tanggal: "[tanggal proposal]",
+  slides: [
+    slide("cover", "Proposal website dan brand", { sub: "Desain, brand, dan pengembangan website dalam satu alur." }),
+    slide("poin", "Yang kami tangkap dari brief", {
+      items: [item("", "Kondisi sekarang: [masalah utama]"), item("", "Yang ingin dicapai: [target klien]")],
+    }),
+    slide("kartu", "Dari desain sampai website jadi", {
+      items: [
+        item("UI/UX design", "Alur dan tampilan halaman dirancang dulu sebelum masuk ke kode."),
+        item("Frontend development", "Website dibangun agar cepat dan nyaman dibuka di HP."),
+        item("Branding", "Logo, warna, dan huruf disusun jadi panduan yang mudah dipakai."),
+        item("Motion", "Animasi dipakai untuk mengarahkan perhatian pengunjung."),
+      ],
+    }),
+    slide("lingkup", "Ini yang akan Anda terima", {
+      items: [
+        item("Desain halaman", "[jumlah halaman] halaman, versi desktop dan HP"),
+        item("Website", "Sudah online di domain Anda"),
+        item("Revisi", "[jumlah revisi] putaran di tahap desain"),
+      ],
+    }),
+    slide("karya", "Beberapa website yang sudah kami kerjakan", { karya: ["kadobajo", "gripiz", "maharani", "dewata"] }),
+    slide("timeline", "Empat tahap, semuanya dengan persetujuan Anda", {
+      items: [
+        item("Brief", "Tujuan dan daftar halaman disepakati", "[durasi brief]"),
+        item("Desain", "Tampilan semua halaman disetujui", "[durasi desain]"),
+        item("Bangun", "Website bisa dicoba lewat link uji", "[durasi bangun]"),
+        item("Rilis", "Website online dan diserahkan", "[durasi rilis]"),
+      ],
+    }),
+    slide("harga", "Biaya pengerjaan", {
+      sub: "Termin pembayaran: [termin pembayaran].",
+      items: [item("Desain halaman", ""), item("Pengembangan website", "")],
+    }),
+    slide("penutup", "Langkah berikutnya", {
+      items: [item("", "Kabari kami lewat email untuk setuju atau berdiskusi"), item("", "Kami kirim kontrak dan tagihan termin pertama")],
+    }),
+  ],
+};
+const DEMO_OUTLINE = {
+  judul: DEMO_DECK.judul,
+  slides: DEMO_DECK.slides.map((s) => ({ layout: s.layout, pesan: s.judul })),
+  pertanyaan: ["Berapa lama tiap tahap pengerjaan?", "Berapa harga tiap bagian?"],
+};
 export { DEMO_SCRIPT };

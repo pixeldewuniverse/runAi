@@ -1,5 +1,5 @@
 import type { AgentId, RoomId } from "./agents";
-import type { Brief, Idea, PublishPlan, Script, Storyboard, Trends } from "./schemas";
+import type { Brief, Deck, DeckOutline, Idea, PublishPlan, Script, Storyboard, Trends } from "./schemas";
 
 export type AgentState = "idle" | "working" | "waiting" | "error";
 
@@ -16,7 +16,7 @@ export interface EventRow {
   agent_id: AgentId | "user" | "system";
   kind: "info" | "done" | "error" | "approval";
   message: string;
-  ref_type: "content" | "brainstorm" | null;
+  ref_type: "content" | "brainstorm" | "deck" | null;
   ref_id: string | null;
   created_at: string;
 }
@@ -106,6 +106,24 @@ export interface BrainstormMessageRow {
   created_at: string;
 }
 
+export type DeckStatus = "outlining" | "awaiting_outline" | "writing" | "ready" | "failed";
+
+export interface DeckRow {
+  id: string;
+  kind: "proposal" | "presentasi";
+  status: DeckStatus;
+  title: string;
+  brief: string;
+  outline: DeckOutline | null;
+  deck: Deck | null;
+  feedback: string | null;
+  error: string | null;
+  /** Status the deck was in when it failed — retry resumes from here. */
+  failed_status: DeckStatus | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SettingRow {
   key: string;
   value: unknown;
@@ -127,6 +145,7 @@ export interface Tables {
   render_jobs: RenderJobRow;
   brainstorms: BrainstormRow;
   brainstorm_messages: BrainstormMessageRow;
+  decks: DeckRow;
   settings: SettingRow;
   push_subscriptions: PushSubscriptionRow;
 }
@@ -135,7 +154,7 @@ export type TableName = keyof Tables;
 export interface OfficeData {
   agents: AgentStatusRow[];
   events: EventRow[];
-  approvals: { id: string; status: ContentStatus; title: string | null }[];
+  approvals: { id: string; href: string; label: string; title: string | null }[];
   stats: { contentToday: number; ready: number; published: number; brainstorms: number };
   config: { ai: string | null; supabase: boolean; worker: boolean; store: "supabase" | "memory" };
 }
