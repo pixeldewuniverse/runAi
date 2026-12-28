@@ -31,13 +31,21 @@ function placeTags(tags: Map<AgentId, HTMLElement>, at: (id: AgentId) => ScreenP
 }
 
 /** 3D office with name tags on top. Falls back to the flat floor plan without WebGL. */
-export function OfficeStage({ agents }: { agents: AgentStatusRow[] }) {
+export function OfficeStage({ agents, follow = null }: { agents: AgentStatusRow[]; follow?: AgentId | null }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tags = useRef(new Map<AgentId, HTMLElement>());
   const scene = useRef<OfficeScene | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "flat">("loading");
   const [room, setRoom] = useState<RoomId | null>(null);
   const [picked, setPicked] = useState<AgentId | null>(null);
+
+  // Move the camera whenever the followed agent changes; between changes the user can look elsewhere.
+  const [followed, setFollowed] = useState(follow);
+  if (follow !== followed) {
+    setFollowed(follow);
+    setPicked(follow);
+    if (follow) setRoom(null);
+  }
 
   useEffect(() => {
     let gone = false;

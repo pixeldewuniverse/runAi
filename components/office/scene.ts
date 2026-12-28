@@ -214,7 +214,11 @@ export class OfficeScene {
   setAgents(agents: AgentStatusRow[]) {
     this.busy.clear();
     for (const a of agents) {
-      this.bots.get(a.id)?.set(a.state, a.room, !this.ready || this.still);
+      const bot = this.bots.get(a.id);
+      // Work that began moments ago (say, on the Deck page) is still worth watching from the start.
+      const fresh = a.state === "working" && Date.now() - new Date(a.updated_at).getTime() < 15_000;
+      if (!this.ready && fresh) bot?.set("idle", "lounge", true);
+      bot?.set(a.state, a.room, this.still || (!this.ready && !fresh));
       if (a.state === "working") this.busy.add(a.room);
     }
     this.ready = true;
@@ -293,7 +297,7 @@ export class OfficeScene {
       return { at: new T.Vector3(a.x, 0.6, a.z), w: a.w, d: a.d, h: 1.8 };
     }
     const bot = f && this.bots.get(f as AgentId);
-    if (bot) return { at: new T.Vector3(bot.root.position.x, 0.7, bot.root.position.z), w: 3.6, d: 3.6, h: 1.8 };
+    if (bot) return { at: new T.Vector3(bot.root.position.x, 0.7, bot.root.position.z), w: 5.5, d: 5.5, h: 1.8 };
     return { at: new T.Vector3(0, 0.9, 0), w: 18.4, d: 16.4, h: 3.2 };
   }
 

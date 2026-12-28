@@ -117,7 +117,7 @@ export class Bot {
     const walking = this.path.length > 0;
 
     if (walking) {
-      let left = dt * 2.6;
+      let left = dt * 3.2;
       while (left > 0 && this.path.length) {
         const [x, z] = this.path[0];
         const d = Math.hypot(x - p.x, z - p.z);
