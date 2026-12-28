@@ -7,8 +7,8 @@ import { TONE_CLASS } from "@/lib/labels";
 type Variant = "primary" | "ghost" | "accent" | "danger";
 
 const VARIANT: Record<Variant, string> = {
-  primary: "bg-ink text-paper hover:bg-ink-2",
-  accent: "bg-dew text-ink hover:brightness-95",
+  primary: "bg-dew text-night hover:brightness-110",
+  accent: "bg-ink text-night hover:brightness-95",
   ghost: "bg-transparent text-ink border border-line hover:bg-paper-2",
   danger: "bg-transparent text-danger border border-danger/30 hover:bg-danger/5",
 };
@@ -46,7 +46,7 @@ export function PageTitle({ kicker, title, children }: { kicker: string; title: 
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <p className="label">{kicker}</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+        <h1 className="mt-1 text-4xl font-bold leading-none tracking-tight md:text-4xl">{title}</h1>
       </div>
       {children}
     </header>

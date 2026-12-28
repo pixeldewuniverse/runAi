@@ -33,9 +33,9 @@ export const DECK_STATUS: Record<DeckStatus, { label: string; tone: "work" | "yo
 export const refHref = (type: EventRow["ref_type"], id: string) => `/${type ?? "content"}/${id}`;
 
 export const TONE_CLASS = {
-  work: "bg-violet/12 text-violet",
-  you: "bg-sun/30 text-ink",
-  done: "bg-dew/20 text-ink",
+  work: "bg-violet/15 text-violet",
+  you: "bg-sun/20 text-sun",
+  done: "bg-dew/15 text-dew",
   bad: "bg-danger/12 text-danger",
 } as const;
 

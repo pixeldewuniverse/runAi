@@ -110,7 +110,7 @@ export function ContentDetail({ id }: { id: string }) {
         <>
           <Section title="Video final">
             {c.video_url ? (
-              <video src={c.video_url} controls playsInline className="mx-auto w-full max-w-[300px] rounded-[22px] border border-line bg-ink" />
+              <video src={c.video_url} controls playsInline className="mx-auto w-full max-w-[300px] rounded-[22px] border border-line bg-black" />
             ) : c.scenes && brand ? (
               <>
                 <VideoPreview scenes={c.scenes} brand={brand} />
@@ -135,7 +135,7 @@ export function ContentDetail({ id }: { id: string }) {
         <>
           <Section title="Siap diposting">
             {c.video_url ? (
-              <video src={c.video_url} controls playsInline className="mx-auto w-full max-w-[300px] rounded-[22px] border border-line bg-ink" />
+              <video src={c.video_url} controls playsInline className="mx-auto w-full max-w-[300px] rounded-[22px] border border-line bg-black" />
             ) : c.scenes && brand ? (
               <VideoPreview scenes={c.scenes} brand={brand} />
             ) : null}
@@ -146,7 +146,7 @@ export function ContentDetail({ id }: { id: string }) {
             )}
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {c.video_url && (
-                <a href={c.video_url} download className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper">
+                <a href={c.video_url} download className="inline-flex items-center gap-2 rounded-full bg-dew px-4 py-2.5 text-sm font-medium text-night">
                   <Download size={16} /> Unduh MP4
                 </a>
               )}

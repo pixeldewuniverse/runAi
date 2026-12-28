@@ -8,7 +8,8 @@ import { AGENT_MAP } from "@/lib/agents";
 import { api, timeAgo, usePoll } from "@/lib/client";
 import { refHref } from "@/lib/labels";
 import type { ContentRow, OfficeData } from "@/lib/types";
-import { OfficeFloor } from "./OfficeFloor";
+import { OfficeStage } from "./office/OfficeStage";
+import { Logo } from "./Logo";
 import { Robot } from "./Robot";
 import { Button, ErrorNote, Section } from "./ui";
 
@@ -36,12 +37,14 @@ export function OfficeView() {
   return (
     <div>
       <header className="mb-4 flex items-end justify-between gap-3">
-        <div>
-          <p className="label">Pixeldew · runAI</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">Kantor Agent</h1>
-        </div>
-        <p className="pb-1 text-right font-mono text-xs text-mute">
-          {data ? (working ? `${working} agent bekerja` : "semua santai") : "memuat…"}
+        <h1 className="flex items-center gap-2.5 text-3xl font-bold leading-none tracking-tight md:text-5xl">
+          <span className="md:hidden">
+            <Logo size={38} />
+          </span>
+          Pixeldew Office
+        </h1>
+        <p className="pb-0.5 text-right text-sm text-mute">
+          {data ? (working ? `${working} agent bekerja` : "semua santai") : "memuat"}
         </p>
       </header>
 
@@ -78,7 +81,7 @@ export function OfficeView() {
       )}
 
       <div className="mt-4">
-        {data ? <OfficeFloor agents={data.agents} /> : <div className="card shimmer aspect-[4/5] sm:aspect-[16/11]" />}
+        {data ? <OfficeStage agents={data.agents} /> : <div className="card shimmer aspect-square sm:aspect-[16/11]" />}
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">

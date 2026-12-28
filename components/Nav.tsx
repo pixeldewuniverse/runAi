@@ -3,9 +3,10 @@
 import { Building2, Clapperboard, Lightbulb, Presentation, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./Logo";
 
 const ITEMS = [
-  { href: "/", label: "Kantor", icon: Building2 },
+  { href: "/", label: "Office", icon: Building2 },
   { href: "/content", label: "Konten", icon: Clapperboard },
   { href: "/brainstorm", label: "Brainstorm", icon: Lightbulb },
   { href: "/deck", label: "Deck", icon: Presentation },
@@ -26,7 +27,7 @@ export function Nav() {
             <li key={href}>
               <Link
                 href={href}
-                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] ${active(href) ? "text-ink" : "text-mute"}`}
+                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] ${active(href) ? "text-dew" : "text-mute"}`}
               >
                 <Icon size={20} strokeWidth={active(href) ? 2.4 : 1.8} />
                 {label}
@@ -38,8 +39,8 @@ export function Nav() {
 
       {/* desktop: left rail */}
       <nav className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center gap-2 border-r border-line bg-paper py-6 md:flex">
-        <Link href="/" className="mb-6 grid size-11 place-items-center rounded-xl bg-ink font-mono text-sm font-bold text-dew">
-          rA
+        <Link href="/" className="mb-6 grid size-11 place-items-center">
+          <Logo size={40} />
         </Link>
         {ITEMS.map(({ href, label, icon: Icon }) => (
           <Link

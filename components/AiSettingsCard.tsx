@@ -86,7 +86,7 @@ export function AiSettingsCard() {
           </label>
 
           <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 size-4 accent-ink" checked={draft.fallback} onChange={(e) => setDraft({ ...draft, fallback: e.target.checked })} />
+            <input type="checkbox" className="mt-1 size-4 accent-dew" checked={draft.fallback} onChange={(e) => setDraft({ ...draft, fallback: e.target.checked })} />
             <span>
               <span className="font-medium">Cadangan otomatis</span>
               <span className="block text-mute">Kalau kuota habis atau error, agent pindah ke penyedia lain yang key-nya terpasang.</span>
