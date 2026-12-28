@@ -130,6 +130,10 @@ export type Brief = z.infer<typeof BriefSchema>;
 export const DECK_LAYOUTS = ["cover", "kartu", "poin", "lingkup", "karya", "timeline", "harga", "penutup"] as const;
 export type DeckLayout = (typeof DECK_LAYOUTS)[number];
 
+/** Example app screens shown next to "poin" slides. */
+export const PANEL_KINDS = ["kosong", "pesan", "katalog", "tugas"] as const;
+export type PanelKind = (typeof PANEL_KINDS)[number];
+
 export const DeckOutlineSchema = z.object({
   judul: z.string().describe("Nama deck untuk daftar file, mis. Proposal Website Kopi Senja"),
   slides: z.array(z.object({ layout: z.enum(DECK_LAYOUTS), pesan: z.string().describe("Satu pesan utama slide, maks 20 kata") })),
@@ -150,6 +154,13 @@ export const DeckSlideSchema = z.object({
     }),
   ),
   ilustrasi: z.enum(ART_IDS).describe("Gambar yang paling cocok dengan pesan slide, berbeda di tiap slide. kartu: kosong"),
+  panel: z
+    .object({
+      jenis: z.enum(PANEL_KINDS),
+      judul: z.string().describe("katalog/tugas: judul panel, maks 3 kata"),
+      baris: z.array(z.string()).describe("Tepat 3 baris pendek, kosong kalau jenis kosong"),
+    })
+    .describe("Hanya untuk layout poin, selain itu jenis kosong"),
   karya: z.array(z.string()).describe("karya: 2-4 id dari daftar karya. Lainnya: kosong"),
 });
 
@@ -163,8 +174,10 @@ export const DeckSchema = z.object({
 /** What gets stored: illustrations are optional (older decks) and cards can have their own. */
 const StoredSlideSchema = DeckSlideSchema.extend({
   ilustrasi: z.enum(ART_IDS).optional(),
+  panel: DeckSlideSchema.shape.panel.optional(),
   items: z.array(DeckSlideSchema.shape.items.element.extend({ ilustrasi: z.enum(ART_IDS).optional() })),
 });
 export const StoredDeckSchema = DeckSchema.extend({ slides: z.array(StoredSlideSchema) });
 export type DeckSlide = z.infer<typeof StoredSlideSchema>;
 export type Deck = z.infer<typeof StoredDeckSchema>;
+export type DeckPanel = NonNullable<DeckSlide["panel"]>;

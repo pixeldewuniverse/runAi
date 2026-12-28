@@ -1,10 +1,9 @@
 import "server-only";
 import path from "node:path";
-import { Document, Font, Page, Rect, renderToBuffer, Svg, Text, View } from "@react-pdf/renderer";
+import { Circle, Defs, Document, Font, Image, Page, RadialGradient, renderToBuffer, Stop, Svg, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
-import type { ReactNode } from "react";
-import type { Deck, DeckSlide } from "../schemas";
-import { ART_GRID, artPixels, withArt, type ArtId } from "./art";
+import type { Deck, DeckPanel, DeckSlide } from "../schemas";
+import { artFile, withArt, type ArtId } from "./art";
 import { GAP, rupiah } from "./gaps";
 import { DECK_BRAND as b, PORTFOLIO } from "./portfolio";
 
@@ -30,46 +29,94 @@ function T({ children, style }: { children: string; style?: Style }) {
   );
 }
 
-const COLS = 12;
-const ROWS = 17;
-const CELL = 24;
+const PLUM = "#6a35a8";
 
-/** Falling pixels: dense at the top, thinning out. Same seed = same picture. */
-function pixelCells(seed: number, rows: number) {
-  let s = seed;
-  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const cells: ReactNode[] = [];
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const on = next();
-      const c = next();
-      if (on > Math.pow(1 - y / rows, 1.7) * (0.35 + (0.65 * x) / COLS)) continue;
-      const fill = c < 0.62 ? b.line : c < 0.84 ? b.mint : c < 0.94 ? b.cyan : b.magenta;
-      cells.push(<Rect key={`${x}-${y}`} x={x * CELL} y={y * CELL} width={CELL - 2} height={CELL - 2} fill={fill} />);
-    }
-  }
-  return cells;
-}
-
-function Pixels({ seed, rows }: { seed: number; rows: number }) {
+/** Soft light behind illustrations. Centers are in slide coordinates. */
+function Glow({ lights }: { lights: { x: number; y: number; r: number; color: string; a?: number }[] }) {
   return (
-    <Svg width={COLS * CELL} height={rows * CELL} style={{ position: "absolute", top: 0, right: 0 }}>
-      {pixelCells(seed, rows)}
+    <Svg fixed width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", top: 0, left: 0 }}>
+      <Defs>
+        {lights.map((l, i) => (
+          <RadialGradient key={i} id={`glow${i}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor={l.color} stopOpacity={l.a ?? 0.4} />
+            <Stop offset="45%" stopColor={l.color} stopOpacity={(l.a ?? 0.4) * 0.4} />
+            <Stop offset="100%" stopColor={l.color} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      {lights.map((l, i) => (
+        <Circle key={i} cx={l.x} cy={l.y} r={l.r} fill={`url(#glow${i})`} />
+      ))}
     </Svg>
   );
 }
 
 function Art({ id, size, style }: { id: ArtId | undefined; size: number; style?: Style }) {
   if (!id || id === "kosong") return null;
-  const cell = size / ART_GRID;
-  // Visible pixels at large sizes; solid shapes (slightly overlapping, so no seams) at small ones.
-  const dot = cell * (size >= 200 ? 0.92 : 1.04);
+  // react-pdf's Image has no alt text; the picture only repeats what the slide says.
+  // eslint-disable-next-line jsx-a11y/alt-text
+  return <Image src={path.join(process.cwd(), "public", artFile(id, size > 110 ? "large" : "small"))} style={{ width: size, height: size, ...style }} />;
+}
+
+const GLASS: Style = { backgroundColor: "#ffffff17", border: "1 solid #ffffff30" };
+const TINTS = [b.mint, b.cyan, b.magenta];
+
+/** Example app screen for "poin" slides, with the 3D object resting on its corner. */
+function Panel({ panel, art }: { panel: DeckPanel; art: ArtId | undefined }) {
+  const rows = panel.baris.filter((r) => r.trim()).slice(0, 3);
+  const pair = (r: string) => {
+    const at = r.indexOf(":");
+    return at < 0 ? [r, ""] : [r.slice(0, at).trim(), r.slice(at + 1).trim()];
+  };
+  const small: Style = { fontSize: 13, color: "#c9c0d6" };
+  const corner = <Art id={art} size={104} style={{ position: "absolute", right: -34, top: -46 }} />;
+
+  if (panel.jenis === "pesan") {
+    return (
+      <View style={{ height: 210, width: 330 }}>
+        {rows.map((r, i) => (
+          <View key={i} style={{ ...GLASS, position: "absolute", top: i * 72, left: i * 22, width: 270, height: 62, borderRadius: 20, flexDirection: "row", alignItems: "center", paddingHorizontal: 13, gap: 12 }}>
+            <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: TINTS[i] }} />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontSize: 16, fontWeight: 600, marginBottom: 2 }}>{pair(r)[0]}</T>
+              <T style={{ ...small, maxLines: 1, textOverflow: "ellipsis" }}>{pair(r)[1]}</T>
+            </View>
+          </View>
+        ))}
+        <Art id={art} size={104} style={{ position: "absolute", right: -30, top: -44 }} />
+      </View>
+    );
+  }
   return (
-    <Svg width={size} height={size} style={style}>
-      {artPixels(id).map((p) => (
-        <Rect key={`${p.x}-${p.y}`} x={p.x * cell} y={p.y * cell} width={dot} height={dot} fill={p.fill} />
-      ))}
-    </Svg>
+    <View style={{ ...GLASS, width: 330, height: 206, borderRadius: 24, padding: 18 }}>
+      <T style={{ fontSize: 18, fontWeight: 700, marginBottom: 14, maxLines: 1 }}>{panel.judul}</T>
+      {panel.jenis === "katalog" ? (
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {rows.map((r, i) => (
+            <View key={i} style={{ width: 91 }}>
+              <View style={{ height: 88, borderRadius: 14, backgroundColor: "#ffffff14", border: `1 solid ${TINTS[i]}`, alignItems: "center", justifyContent: "center" }}>
+                <Art id={art} size={66} />
+              </View>
+              <T style={{ fontSize: 13, fontWeight: 600, marginTop: 8, maxLines: 2 }}>{r}</T>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <>
+          {rows.map((r, i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", height: 44, borderTop: "1 solid #ffffff22" }}>
+              <T style={{ fontSize: 14, flex: 1, paddingRight: 8, maxLines: 2 }}>{pair(r)[0]}</T>
+              {pair(r)[1] ? (
+                <View style={{ backgroundColor: TINTS[(i + 2) % 3], borderRadius: 10, paddingHorizontal: 9, paddingTop: 5, paddingBottom: 3 }}>
+                  <Text style={{ fontSize: 12, fontWeight: 600, color: (i + 2) % 3 === 2 ? b.text : b.bg }}>{pair(r)[1]}</Text>
+                </View>
+              ) : null}
+            </View>
+          ))}
+          {corner}
+        </>
+      )}
+    </View>
   );
 }
 
@@ -85,7 +132,8 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
   const header = (rows: number) => (
     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
       {title(700)}
-      <Art id={s.ilustrasi} size={rows <= 3 ? 136 : rows === 4 ? 84 : 60} />
+      {/* On full slides it floats beside the title, so it doesn't push the text smaller. */}
+      <Art id={s.ilustrasi} size={rows <= 3 ? 170 : rows === 4 ? 104 : 84} style={rows > 4 ? { position: "absolute", right: 0, top: -8 } : {}} />
     </View>
   );
 
@@ -95,7 +143,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
         <View style={{ flex: 1, justifyContent: "space-between" }}>
           <Text style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.6 }}>{b.name}</Text>
           <View>
-            <T style={{ fontSize: 66 * k, fontWeight: 700, lineHeight: 1, letterSpacing: -2, width: 570 }}>{s.judul}</T>
+            <T style={{ fontSize: 66 * k, fontWeight: 700, lineHeight: 1, letterSpacing: -2, width: 545 }}>{s.judul}</T>
             <T style={{ ...body, fontSize: 20 * k, width: 500, marginTop: 20 }}>{s.sub}</T>
           </View>
           <View style={{ flexDirection: "row", gap: 48 }}>
@@ -116,16 +164,16 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
                 wrap={false}
                 style={{
                   width: s.items.length === 3 ? 272 : 416,
-                  minHeight: compact ? 128 * k : 200 * k,
-                  padding: 24 * k,
-                  backgroundColor: b.card,
-                  border: line,
+                  minHeight: compact ? 128 * k : 230 * k,
+                  padding: 22 * k,
+                  ...GLASS,
                   borderRadius: 24,
                   flexDirection: compact ? "row" : "column",
-                  gap: compact ? 20 : 18 * k,
+                  alignItems: compact ? "center" : "stretch",
+                  gap: compact ? 18 : 14 * k,
                 }}
               >
-                <Art id={it.ilustrasi} size={(compact ? 48 : 64) * k} />
+                <Art id={it.ilustrasi} size={(compact ? 72 : 92) * k} />
                 <View style={compact ? { flex: 1 } : {}}>
                   <T style={{ fontSize: 23 * k, fontWeight: 600, marginBottom: 8 }}>{it.judul}</T>
                   <T style={body}>{it.isi}</T>
@@ -141,7 +189,11 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
         <View style={{ flexDirection: "row", flex: 1, gap: 56 }}>
           <View style={{ width: 340, justifyContent: "space-between" }}>
             {title(340)}
-            <Art id={s.ilustrasi} size={208} />
+            {s.panel && s.panel.jenis !== "kosong" && s.panel.baris.length ? (
+              <Panel panel={s.panel} art={s.ilustrasi} />
+            ) : (
+              <Art id={s.ilustrasi} size={250} />
+            )}
           </View>
           <View style={{ flex: 1, gap: 30 * k, marginTop: 6 }}>
             {s.items.map((it, i) => (
@@ -186,7 +238,7 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
     case "timeline":
       return (
         <>
-          {header(2)}
+          {header(4)}
           <View style={{ flexDirection: "row", marginTop: "auto", marginBottom: 70 * k, paddingTop: 16 }}>
             {s.items.map((it, i) => (
               <View key={i} style={{ flex: 1 }}>
@@ -242,6 +294,31 @@ function Body({ s, deck, k }: { s: DeckSlide; deck: Deck; k: number }) {
   }
 }
 
+const corner = [{ x: 830, y: 110, r: 230, color: PLUM, a: 0.55 }];
+const LIGHTS: Record<DeckSlide["layout"], Parameters<typeof Glow>[0]["lights"]> = {
+  cover: [
+    { x: 740, y: 270, r: 330, color: PLUM, a: 0.7 },
+    { x: 930, y: 470, r: 210, color: b.magenta, a: 0.3 },
+    { x: 600, y: 90, r: 190, color: b.cyan, a: 0.2 },
+  ],
+  penutup: [
+    { x: 740, y: 270, r: 330, color: PLUM, a: 0.7 },
+    { x: 930, y: 90, r: 210, color: b.cyan, a: 0.25 },
+  ],
+  poin: [
+    { x: 130, y: 330, r: 220, color: b.cyan, a: 0.3 },
+    { x: 330, y: 430, r: 210, color: b.magenta, a: 0.3 },
+  ],
+  kartu: [
+    { x: 240, y: 340, r: 300, color: PLUM, a: 0.6 },
+    { x: 760, y: 420, r: 280, color: b.cyan, a: 0.22 },
+  ],
+  lingkup: corner,
+  karya: corner,
+  timeline: corner,
+  harga: corner,
+};
+
 type Numbered = { s: DeckSlide; n: number; k: number };
 
 async function render(deck: Deck, slides: Numbered[], draft: boolean) {
@@ -249,15 +326,15 @@ async function render(deck: Deck, slides: Numbered[], draft: boolean) {
     <Document title={deck.judul} author="Pixeldew" language="id">
       {slides.map(({ s, n, k }) => {
         const bookend = s.layout === "cover" || s.layout === "penutup";
-        const hasArt = s.ilustrasi && s.ilustrasi !== "kosong";
+        const hasArt = s.layout === "kartu" || s.ilustrasi !== "kosong";
         return (
           <Page
             key={n}
             size={[W, H]}
             style={{ backgroundColor: b.bg, color: b.text, fontFamily: "Spartan", padding: M, paddingBottom: bookend ? M : 76 }}
           >
-            {bookend && <Pixels seed={s.layout === "cover" ? 20 : 77} rows={hasArt ? 6 : ROWS} />}
-            {bookend && <Art id={s.ilustrasi} size={272} style={{ position: "absolute", right: M, bottom: M }} />}
+            {hasArt && <Glow lights={LIGHTS[s.layout]} />}
+            {bookend && <Art id={s.ilustrasi} size={330} style={{ position: "absolute", right: 24, top: 110 }} />}
             <Body s={s} deck={deck} k={k} />
             {!bookend && (
               <View style={{ position: "absolute", left: M, right: M, bottom: 28, flexDirection: "row", justifyContent: "space-between" }}>

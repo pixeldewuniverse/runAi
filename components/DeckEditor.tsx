@@ -6,7 +6,7 @@ import { withArt } from "@/lib/deck/art";
 import { blockers, fillGap, findGaps, missingPrices, rupiah } from "@/lib/deck/gaps";
 import { PORTFOLIO } from "@/lib/deck/portfolio";
 import { DECK_LAYOUT_LABEL } from "@/lib/labels";
-import type { Deck, DeckLayout, DeckSlide } from "@/lib/schemas";
+import { PANEL_KINDS, type Deck, type DeckLayout, type DeckPanel, type DeckSlide, type PanelKind } from "@/lib/schemas";
 import type { DeckRow } from "@/lib/types";
 import { ArtPicker } from "./ArtPicker";
 import { DeckPreview } from "./DeckPreview";
@@ -127,6 +127,7 @@ export function DeckEditor({ row, deck: stored, act, busy }: { row: DeckRow; dec
                     {s.layout !== "kartu" && (
                       <ArtPicker value={s.ilustrasi ?? "kosong"} onChange={(ilustrasi) => editSlide(i, { ilustrasi })} />
                     )}
+                    {s.layout === "poin" && <PanelEditor value={s.panel} onChange={(panel) => editSlide(i, { panel })} />}
                     {s.layout === "karya" && (
                       <div className="space-y-1">
                         {Object.entries(PORTFOLIO).map(([id, p]) => (
@@ -224,11 +225,51 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
       {label}
       <textarea
         value={value}
-        rows={value.length > 45 ? 2 : 1}
+        rows={value.length > 30 ? 2 : 1}
         onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
         className={`${INPUT} mt-1 block text-ink`}
       />
     </label>
+  );
+}
+
+const PANEL: Record<PanelKind, { label: string; hint: string; start: DeckPanel }> = {
+  kosong: { label: "Tanpa panel", hint: "Hanya objek 3D yang ditampilkan.", start: { jenis: "kosong", judul: "", baris: [] } },
+  pesan: {
+    label: "Pesan masuk",
+    hint: "Tulis dengan format Sumber: isi pesan.",
+    start: { jenis: "pesan", judul: "", baris: ["WhatsApp: Masih tersedia?", "Email: Minta daftar harga", "Instagram: Bisa pesan online?"] },
+  },
+  katalog: { label: "Katalog", hint: "Nama produk atau layanan.", start: { jenis: "katalog", judul: "Katalog", baris: ["Produk 1", "Produk 2", "Produk 3"] } },
+  tugas: {
+    label: "Daftar tugas",
+    hint: "Tulis dengan format Tugas: status.",
+    start: { jenis: "tugas", judul: "Permintaan", baris: ["Balas permintaan harga: Baru", "Kirim penawaran: Diproses", "Konfirmasi pesanan: Selesai"] },
+  },
+};
+
+function PanelEditor({ value = PANEL.kosong.start, onChange }: { value?: DeckPanel; onChange: (p: DeckPanel) => void }) {
+  return (
+    <div className="space-y-2 rounded-xl bg-paper p-3">
+      <label className="block text-xs text-mute">
+        Panel contoh aplikasi
+        <select value={value.jenis} onChange={(e) => onChange(PANEL[e.target.value as PanelKind].start)} className={`${INPUT} mt-1 text-ink`}>
+          {PANEL_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {PANEL[k].label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-xs text-mute">{PANEL[value.jenis].hint}</p>
+      {(value.jenis === "katalog" || value.jenis === "tugas") && (
+        <Field label="Judul panel" value={value.judul} onChange={(judul) => onChange({ ...value, judul })} />
+      )}
+      {value.jenis !== "kosong" &&
+        value.baris.slice(0, 3).map((b, n) => (
+          <Field key={n} label={`Baris ${n + 1}`} value={b} onChange={(v) => onChange({ ...value, baris: value.baris.map((x, j) => (j === n ? v : x)) })} />
+        ))}
+    </div>
   );
 }
 

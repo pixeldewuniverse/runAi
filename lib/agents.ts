@@ -235,6 +235,11 @@ Aturan isi:
 - Jangan menulis nama orang dari Pixeldew.
 - Teks polos tanpa markdown atau emoji.
 - "ilustrasi": pilih gambar yang mewakili isi slide, jangan ulangi gambar yang sama. Pakai "kosong" hanya kalau tidak ada yang cocok.
+- "panel": contoh tampilan aplikasi di slide "poin", supaya klien langsung membayangkan masalah atau solusinya. Isi 3 baris yang khas untuk bisnis klien, maks 5 kata per baris:
+  - "pesan": pesan yang masuk, format "Sumber: isi pesan", mis. "WhatsApp: Masih ada meja?"
+  - "katalog": nama produk atau layanan, mis. "Kursi makan"
+  - "tugas": pekerjaan dan statusnya, format "Tugas: status", mis. "Balas permintaan harga: Baru"
+  Pilih "pesan" untuk masalah komunikasi, "katalog" atau "tugas" untuk solusi. Panel hanya contoh, jadi jangan tulis nama orang, harga, atau klaim hasil. Pakai "kosong" kalau tidak cocok dan untuk layout lain.
 ${HOUSE_RULES}`,
   },
 ];
