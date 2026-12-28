@@ -2,8 +2,7 @@
 
 import { ArrowRight, Lightbulb, Presentation, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AGENT_MAP } from "@/lib/agents";
 import { api, timeAgo, usePoll } from "@/lib/client";
 import { refHref } from "@/lib/labels";
@@ -14,8 +13,10 @@ import { Robot } from "./Robot";
 import { Button, ErrorNote, Section } from "./ui";
 
 export function OfficeView() {
-  const { data, error } = usePoll<OfficeData>("/api/office", 2500);
-  const router = useRouter();
+  /** Content row started from this page; the camera follows its agents. */
+  const [shift, setShift] = useState<string | null>(null);
+  const { data, error, refresh } = usePoll<OfficeData>("/api/office", shift ? 1200 : 2500);
+  const stage = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState("");
   const [starting, setStarting] = useState(false);
   const [startErr, setStartErr] = useState<string | null>(null);
@@ -25,14 +26,20 @@ export function OfficeView() {
     setStartErr(null);
     try {
       const row = await api<ContentRow>("/api/content", { method: "POST", json: { hint } });
-      router.push(`/content/${row.id}`);
+      setShift(row.id);
+      setHint("");
+      stage.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      await refresh();
     } catch (e) {
       setStartErr(e instanceof Error ? e.message : String(e));
+    } finally {
       setStarting(false);
     }
   }
 
   const working = data?.agents.filter((a) => a.state === "working").length ?? 0;
+  const onContent = data?.agents.find((a) => a.state === "working" && AGENT_MAP[a.id].team === "content")?.id ?? null;
+  const needsYou = shift !== null && (data?.approvals.some((a) => a.id === shift) ?? false);
 
   return (
     <div>
@@ -44,7 +51,7 @@ export function OfficeView() {
           Pixeldew Office
         </h1>
         <p className="pb-0.5 text-right text-sm text-mute">
-          {data ? (working ? `${working} agent bekerja` : "semua santai") : "memuat"}
+          {data ? (working ? `${working} agent bekerja` : data.approvals.length ? "menunggu kamu" : "semua santai") : "memuat"}
         </p>
       </header>
 
@@ -80,8 +87,8 @@ export function OfficeView() {
         </Section>
       )}
 
-      <div className="mt-4">
-        {data ? <OfficeStage agents={data.agents} /> : <div className="card shimmer aspect-square sm:aspect-[16/11]" />}
+      <div ref={stage} className="mt-4">
+        {data ? <OfficeStage agents={data.agents} follow={shift ? onContent : null} /> : <div className="card shimmer aspect-square sm:aspect-[16/11]" />}
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -98,9 +105,15 @@ export function OfficeView() {
             className="mt-3 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm outline-none focus:border-ink/40"
           />
           {startErr && <p className="mt-2 text-sm text-danger">{startErr}</p>}
-          <Button className="mt-3 w-full" onClick={startShift} loading={starting}>
-            Mulai shift
+          <Button className="mt-3 w-full" onClick={startShift} loading={starting} disabled={onContent !== null}>
+            {onContent ? `${AGENT_MAP[onContent].name} sedang bekerja` : "Mulai shift"}
           </Button>
+          {shift && (
+            <Link href={`/content/${shift}`} className="mt-3 flex items-center justify-between gap-2 text-sm font-medium" aria-live="polite">
+              {needsYou ? "Ide sudah siap, pilih sekarang" : "Lihat hasil shift ini"}
+              <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
 
         <Link href="/brainstorm" className="card group flex flex-col p-4 hover:border-ink/30">
