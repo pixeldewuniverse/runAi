@@ -156,6 +156,10 @@ const slide = (layout: string, judul: string, rest: { sub?: string; items?: Retu
   judul,
   sub: "",
   items: [],
+  panel:
+    layout === "poin"
+      ? { jenis: "pesan", judul: "", baris: ["WhatsApp: Masih ada stok?", "Email: Minta daftar harga", "Instagram: Buka jam berapa?"] }
+      : { jenis: "kosong", judul: "", baris: [] },
   ilustrasi: ({ cover: "website", poin: "chat", lingkup: "dokumen", karya: "palet", timeline: "kalender", harga: "uang", penutup: "roket" } as Record<string, string>)[layout] ?? "kosong",
   karya: [],
   ...rest,

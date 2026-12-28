@@ -18,6 +18,7 @@ function mapText(deck: Deck, fn: (s: string) => string): Deck {
       ...s,
       judul: fn(s.judul),
       sub: fn(s.sub),
+      panel: s.panel && { ...s.panel, judul: fn(s.panel.judul), baris: s.panel.baris.map(fn) },
       items: s.items.map((i) => ({ ...i, judul: fn(i.judul), isi: fn(i.isi), durasi: fn(i.durasi) })),
     })),
   };
