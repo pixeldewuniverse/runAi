@@ -7,11 +7,11 @@ import { Robot } from "./Robot";
 
 /* Room rectangles on the floor plan, in % of the floor box. */
 const LAYOUT: Record<RoomId, { x: number; y: number; w: number; h: number; tint: string }> = {
-  riset: { x: 0, y: 0, w: 38, h: 31, tint: "#FFC93C" },
-  studio: { x: 40, y: 0, w: 60, h: 31, tint: "#7C5CFF" },
-  brainstorm: { x: 0, y: 33, w: 60, h: 31, tint: "#2BD9B4" },
-  render: { x: 62, y: 33, w: 38, h: 31, tint: "#FF7A45" },
-  lounge: { x: 0, y: 66, w: 100, h: 34, tint: "#121218" },
+  riset: { x: 0, y: 0, w: 38, h: 31, tint: "#0ECFDF" },
+  studio: { x: 40, y: 0, w: 60, h: 31, tint: "#E02CB8" },
+  brainstorm: { x: 0, y: 33, w: 60, h: 31, tint: "#1DDD78" },
+  render: { x: 62, y: 33, w: 38, h: 31, tint: "#0ECFDF" },
+  lounge: { x: 0, y: 66, w: 100, h: 34, tint: "#A6A2B8" },
 };
 
 /** Slot position for the n-th agent inside a room (grid that fills left→right). */
@@ -78,7 +78,7 @@ export function OfficeFloor({ agents }: { agents: AgentStatusRow[] }) {
               {(showBubble || focus === a.id) && (
                 <span
                   className={`absolute bottom-full mb-1 w-max max-w-[150px] rounded-xl px-2 py-1 text-left text-[10px] leading-tight shadow-sm ${
-                    a.state === "error" ? "bg-danger text-white" : a.state === "waiting" ? "ping bg-sun text-ink" : "bg-ink text-paper"
+                    a.state === "error" ? "bg-danger text-night" : a.state === "waiting" ? "ping bg-sun text-night" : "bg-ink text-paper"
                   }`}
                 >
                   {focus === a.id && !showBubble ? `${def.role} · santai` : a.task}
@@ -92,7 +92,7 @@ export function OfficeFloor({ agents }: { agents: AgentStatusRow[] }) {
                   title={def.name}
                 />
               </span>
-              <span className="mt-0.5 rounded-md bg-white/80 px-1 font-mono text-[9px] text-ink-2">{def.name}</span>
+              <span className="mt-0.5 rounded-md bg-paper/80 px-1 font-mono text-[9px] text-ink-2">{def.name}</span>
             </button>
           );
         })}

@@ -8,7 +8,7 @@ import { FPS, HEIGHT, PixeldewVideo, totalFrames, WIDTH } from "@/remotion/Pixel
 /** Browser preview of the exact composition the render worker uses. */
 export function VideoPreview({ scenes, brand }: { scenes: RenderScene[]; brand: Pick<Brand, "name" | "handle" | "palette"> }) {
   return (
-    <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-[22px] border border-line bg-ink shadow-lg">
+    <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-[22px] border border-line bg-black shadow-lg">
       <Player
         component={PixeldewVideo}
         inputProps={{ scenes, brand }}

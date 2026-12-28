@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Robot } from "@/components/Robot";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 
 export default function LoginPage() {
@@ -30,11 +30,11 @@ export default function LoginPage() {
   return (
     <div className="dot-floor fixed inset-0 grid place-items-center px-6">
       <form onSubmit={submit} className="card w-full max-w-sm p-6 text-center">
-        <div className="bot-idle mx-auto w-fit">
-          <Robot color="#2BD9B4" size={72} mood="happy" />
+        <div className="mx-auto w-fit">
+          <Logo size={72} />
         </div>
-        <h1 className="mt-3 text-2xl font-bold">runAI</h1>
-        <p className="text-sm text-mute">Kantor agent Pixeldew</p>
+        <h1 className="mt-3 text-2xl font-bold">Pixeldew Office</h1>
+        <p className="text-sm text-mute">Masuk untuk bertemu timmu</p>
         <input
           type="password"
           autoFocus

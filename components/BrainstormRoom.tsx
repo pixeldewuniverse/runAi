@@ -146,7 +146,7 @@ ${b.first_step}
 function BriefCard({ brief }: { brief: Brief }) {
   const [copied, setCopied] = useState(false);
   return (
-    <section className="mt-5 overflow-hidden rounded-[22px] bg-ink text-paper">
+    <section className="mt-5 overflow-hidden rounded-[24px] border border-dew/40 bg-paper-2 text-ink">
       <div className="flex items-center justify-between px-5 pt-4">
         <p className="font-mono text-[11px] uppercase tracking-widest text-dew">Project brief · Pim</p>
         <button
@@ -155,7 +155,7 @@ function BriefCard({ brief }: { brief: Brief }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="inline-flex items-center gap-1 text-xs text-paper/70 hover:text-paper"
+          className="inline-flex items-center gap-1 text-xs text-ink/70 hover:text-ink"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Tersalin" : "Salin markdown"}
         </button>
@@ -163,7 +163,7 @@ function BriefCard({ brief }: { brief: Brief }) {
       <div className="space-y-4 px-5 pb-5 pt-2">
         <div>
           <h2 className="text-xl font-bold">{brief.title}</h2>
-          <p className="mt-1 text-sm text-paper/80">{brief.summary}</p>
+          <p className="mt-1 text-sm text-ink/80">{brief.summary}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <BriefList title="Scope MVP" items={brief.mvp_scope} />
@@ -172,7 +172,7 @@ function BriefCard({ brief }: { brief: Brief }) {
           <BriefList title="Risiko utama" items={brief.top_risks} />
         </div>
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-paper/50">Roadmap</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-ink/50">Roadmap</p>
           <ol className="mt-1.5 space-y-1 text-sm">
             {brief.roadmap.map((r, i) => (
               <li key={i}>
@@ -181,7 +181,7 @@ function BriefCard({ brief }: { brief: Brief }) {
             ))}
           </ol>
         </div>
-        <p className="rounded-xl bg-dew px-3 py-2 text-sm text-ink">
+        <p className="rounded-xl bg-dew px-3 py-2 text-sm text-night">
           <b>Langkah pertama:</b> {brief.first_step}
         </p>
       </div>
@@ -192,7 +192,7 @@ function BriefCard({ brief }: { brief: Brief }) {
 function BriefList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-widest text-paper/50">{title}</p>
+      <p className="font-mono text-[10px] uppercase tracking-widest text-ink/50">{title}</p>
       <ul className="mt-1.5 space-y-1 text-sm">
         {items.map((x, i) => (
           <li key={i} className="flex gap-2">
@@ -213,7 +213,7 @@ const arr = (v: unknown) => (Array.isArray(v) ? v : []) as Any[] & string[];
 function Message({ m }: { m: BrainstormMessageRow }) {
   if (m.author === "user") {
     return (
-      <li className="ml-8 rounded-[22px] rounded-tr-md bg-ink px-4 py-3 text-sm text-paper whitespace-pre-wrap">
+      <li className="ml-8 rounded-[22px] rounded-tr-md bg-dew px-4 py-3 text-sm text-night whitespace-pre-wrap">
         {String(m.body.text)}
       </li>
     );

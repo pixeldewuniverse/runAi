@@ -134,7 +134,7 @@ export function DeckEditor({ row, deck: stored, act, busy }: { row: DeckRow; dec
                           <label key={id} className="flex items-center gap-3 py-1.5 text-sm">
                             <input
                               type="checkbox"
-                              className="size-5 accent-ink"
+                              className="size-5 accent-dew"
                               checked={s.karya.includes(id)}
                               onChange={(e) => editSlide(i, { karya: e.target.checked ? [...s.karya, id] : s.karya.filter((k) => k !== id) })}
                             />
@@ -217,7 +217,7 @@ export function DeckEditor({ row, deck: stored, act, busy }: { row: DeckRow; dec
   );
 }
 
-const INPUT = "w-full rounded-lg border border-line bg-white px-3 py-2 text-base outline-none focus:border-ink/40 md:text-sm";
+const INPUT = "w-full rounded-lg border border-line bg-paper px-3 py-2 text-base outline-none focus:border-ink/40 md:text-sm";
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (

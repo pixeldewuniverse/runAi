@@ -33,7 +33,7 @@ export async function logEvent(
 ) {
   const kind = opts.kind ?? "info";
   if (opts.push ?? kind === "approval") {
-    const who = agent_id in AGENT_MAP ? AGENT_MAP[agent_id as AgentId].name : "runAI";
+    const who = agent_id in AGENT_MAP ? AGENT_MAP[agent_id as AgentId].name : "Pixeldew Office";
     await notify({
       title: kind === "error" ? "⚠️ Ada yang gagal" : `${who} butuh keputusanmu`,
       body: message,

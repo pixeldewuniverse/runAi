@@ -96,7 +96,7 @@ export function PushToggle() {
       ) : needsInstall ? (
         <p className="flex items-start gap-2 rounded-xl bg-sun/20 px-3 py-2 text-sm">
           <Share size={16} className="mt-0.5 shrink-0" />
-          Di iPhone, notifikasi hanya bisa dari app yang dipasang: tap Share → <b>Add to Home Screen</b>, lalu buka runAI dari Home Screen dan aktifkan di sini.
+          Di iPhone, notifikasi hanya bisa dari app yang dipasang: tap Share → <b>Add to Home Screen</b>, lalu buka Pixeldew Office dari Home Screen dan aktifkan di sini.
         </p>
       ) : !supported ? (
         <p className="text-sm text-mute">Browser ini tidak mendukung push notification.</p>

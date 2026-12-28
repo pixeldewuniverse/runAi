@@ -1,6 +1,6 @@
-# runAI — Kantor Agent Pixeldew
+# Pixeldew Office
 
-Kantor berisi tim agent AI yang **membuat konten harian** (dari riset tren sampai video jadi) dan **membantu brainstorming project**. Kamu cukup memberi keputusan dari HP: pilih ide, setujui script, setujui video.
+Kantor 3D berisi tim agent AI yang **membuat konten harian** (dari riset tren sampai video jadi) dan **membantu brainstorming project**. Kamu cukup memberi keputusan dari HP: pilih ide, setujui script, setujui video.
 
 ```
 Content Studio
@@ -94,6 +94,12 @@ supabase/migrations  skema database
 - **Tampilan video**: `remotion/PixeldewVideo.tsx` (layout: hook, statement, list, code, stat, compare, cta). Hasilnya langsung terlihat di preview halaman konten.
 
 - **Tampilan deck**: `lib/deck/pdf.tsx`. **Portofolio & kontak di deck**: `lib/deck/portfolio.ts`.
+
+## Kantor 3D
+
+- Scene ada di `components/office` (three.js): `furniture.ts` untuk ruangan, `map.ts` untuk posisi dan rute jalan, `bot.ts` untuk gerak agent.
+- Gerakan mengikuti status asli agent dari `/api/office`. Tanpa WebGL, tampilannya kembali ke denah 2D.
+- Warna, font, dan logo mengikuti brand guideline PixelDew v1.1 (token ada di `app/globals.css`).
 
 ## Deck Maker
 
